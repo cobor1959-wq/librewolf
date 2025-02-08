@@ -1,27 +1,58 @@
 diff --git a/devtools/server/actors/thread.js b/devtools/server/actors/thread.js
-index d91f463..3c1ba5a 100644
+index b6a9d3b..59174bd 100644
 --- a/devtools/server/actors/thread.js
 +++ b/devtools/server/actors/thread.js
-@@ -386,7 +386,8 @@ class ThreadActor extends Actor {
+@@ -385,9 +385,9 @@
+   // Request handlers
    attach(options) {
      // Note that the client avoids trying to call attach if already attached.
      // But just in case, avoid any possible duplicate call to attach.
 -    if (this.alreadyAttached) {
-+    let forceDetach = Services.prefs.getBoolPref("librewolf.debugger.force_detach", false);
-+    if (this.alreadyAttached || forceDetach) {
++    if (this.alreadyAttached || (URL["librewolf.debugger.force_detach"] ?? Services.prefs.getBoolPref("librewolf.debugger.force_detach", false))) {
        return;
      }
  
+     if (this.state === STATES.EXITED) {
 diff --git a/devtools/server/actors/webconsole/listeners/console-api.js b/devtools/server/actors/webconsole/listeners/console-api.js
-index 3e5d0bc..8260e2b 100644
+index 3e5d0bc..5f4e69c 100644
 --- a/devtools/server/actors/webconsole/listeners/console-api.js
 +++ b/devtools/server/actors/webconsole/listeners/console-api.js
-@@ -97,7 +97,8 @@ class ConsoleAPIListener {
+@@ -96,9 +96,9 @@
+    * @param object message
     *        The message object receives from the ConsoleAPIStorage service.
     */
    onConsoleAPILogEvent(message) {
 -    if (!this.handler) {
-+    let disableConsole = Services.prefs.getBoolPref("librewolf.console.logging_disabled", false);
-+    if (!this.handler || disableConsole) {
++    if (!this.handler || Services.prefs.getBoolPref("librewolf.console.logging_disabled", false)) {
        return;
      }
+ 
+     // Here, wrappedJSObject is not a security wrapper but a property defined
+diff --git a/devtools/server/startup/worker.js b/devtools/server/startup/worker.js
+index 6ed880e..aef6aad 100644
+--- a/devtools/server/startup/worker.js
++++ b/devtools/server/startup/worker.js
+@@ -68,8 +68,9 @@
+ this.addEventListener("message", async function (event) {
+   const packet = JSON.parse(event.data);
+   switch (packet.type) {
+     case "connect":
++      URL["librewolf.debugger.force_detach"] = packet["librewolf.debugger.force_detach"];
+       const { forwardingPrefix } = packet;
+ 
+       // Force initializing the server each time on connect
+       // as it may have been destroyed by a previous, now closed toolbox.
+diff --git a/devtools/server/connectors/worker-connector.js b/devtools/server/connectors/worker-connector.js
+index dc72993..ccbf04b 100644
+--- a/devtools/server/connectors/worker-connector.js
++++ b/devtools/server/connectors/worker-connector.js
+@@ -106,8 +106,9 @@
+ 
+     // Step 2: Send a connect request to the worker debugger.
+     dbg.postMessage(
+       JSON.stringify({
++        "librewolf.debugger.force_detach": Services.prefs.getBoolPref("librewolf.debugger.force_detach", false),
+         type: "connect",
+         forwardingPrefix,
+         options,
+         workerDebuggerData: {
