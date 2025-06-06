@@ -33,6 +33,7 @@ ac_add_options --with-unsigned-addon-scopes=app,system
 ac_add_options --allow-addon-sideload
 # see issue # https://gitlab.com/librewolf-community/browser/arch/-/issues/49
 export MOZ_REQUIRE_SIGNING=
+export MOZILLA_OFFICIAL=1
 
 # Features
 ac_add_options --disable-crashreporter
