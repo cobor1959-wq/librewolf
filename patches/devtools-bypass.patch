@@ -36,7 +36,7 @@ diff --git a/devtools/server/startup/worker.js b/devtools/server/startup/worker.
 index 6ed880e..newindex 100644
 --- a/devtools/server/startup/worker.js
 +++ b/devtools/server/startup/worker.js
-@@ -68,8 +68,12 @@
+@@ -67,8 +67,10 @@
  this.addEventListener("message", async function (event) {
    const packet = JSON.parse(event.data);
    switch (packet.type) {
@@ -52,7 +52,7 @@ diff --git a/devtools/server/connectors/worker-connector.js b/devtools/server/co
 index dc72993..newindex 100644
 --- a/devtools/server/connectors/worker-connector.js
 +++ b/devtools/server/connectors/worker-connector.js
-@@ -106,8 +106,11 @@
+@@ -106,8 +106,10 @@
  
      // Step 2: Send a connect request to the worker debugger.
      dbg.postMessage(
@@ -63,3 +63,4 @@ index dc72993..newindex 100644
          forwardingPrefix,
          options,
          workerDebuggerData: {
+ 
