@@ -1,19 +1,22 @@
 diff --git a/toolkit/components/extensions/parent/ext-storage.js b/toolkit/components/extensions/parent/ext-storage.js
-index d76fe33c06a2..e08769e4821c 100644
+index 0d6109c..827016d 100644
 --- a/toolkit/components/extensions/parent/ext-storage.js
 +++ b/toolkit/components/extensions/parent/ext-storage.js
-@@ -408,6 +408,14 @@ this.storage = class extends ExtensionAPIPersistent {
+@@ -411,8 +411,16 @@ this.storage = class extends ExtensionAPIPersistent {
          managed: {
            async get(keys) {
              enforceNoTemporaryAddon(extension.id);
 +            const assetsBootstrapLocation = Services.prefs.getStringPref("librewolf.uBO.assetsBootstrapLocation", undefined);
-+            if (extension.id == "uBlock0@raymondhill.net" && assetsBootstrapLocation) {
-+              return {
-+                adminSettings: {
-+                  assetsBootstrapLocation
-+                }
-+              }
-+            }
              let data = await getManagedStorageManifestData(extension, context);
-             return ExtensionStorage._filterProperties(extension.id, data, keys);
+-            return ExtensionStorage._filterProperties(extension.id, data, keys);
++            data = ExtensionStorage._filterProperties(extension.id, data, keys);
++            if (extension.id == "uBlock0@raymondhill.net" && assetsBootstrapLocation) {
++              data = {
++                ...{ adminSettings: { assetsBootstrapLocation } },
++                ...(await data),
++              };
++            }
++            return data;
            },
+           async getBytesInUse() {
+             enforceNoTemporaryAddon(extension.id);
