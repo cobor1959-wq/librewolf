@@ -1,28 +1,18 @@
-diff --git a/toolkit/components/extensions/parent/ext-storage.js b/toolkit/components/extensions/parent/ext-storage.js
-index 0d6109c..3bd8454 100644
---- a/toolkit/components/extensions/parent/ext-storage.js
-+++ b/toolkit/components/extensions/parent/ext-storage.js
-@@ -411,6 +411,23 @@ this.storage = class extends ExtensionAPIPersistent {
-         managed: {
-           async get(keys) {
-             enforceNoTemporaryAddon(extension.id);
-+            const assetsBootstrapLocation = Services.prefs.getStringPref(
-+              "librewolf.uBO.assetsBootstrapLocation",
-+              undefined
-+            );
-+            if (extension.id == "uBlock0@raymondhill.net" && assetsBootstrapLocation) {
-+              let data = {};
-+              try {
-+                let manifestData = await getManagedStorageManifestData(extension, context);
-+                data = await ExtensionStorage._filterProperties(extension.id, manifestData, keys);
-+              } catch (e) {
-+                // no managed manifest
-+              }
-+              return {
-+                ...data,
-+                adminSettings: { ...(data.adminSettings || {}), assetsBootstrapLocation },
-+              };
-+            }
-             let data = await getManagedStorageManifestData(extension, context);
-             return ExtensionStorage._filterProperties(extension.id, data, keys);
-           },
+diff --git a/toolkit/components/extensions/ExtensionStorage.sys.mjs b/toolkit/components/extensions/ExtensionStorage.sys.mjs
+index 0297a15..f4456ba 100644
+--- a/toolkit/components/extensions/ExtensionStorage.sys.mjs
++++ b/toolkit/components/extensions/ExtensionStorage.sys.mjs
+@@ -115,6 +115,13 @@ export var ExtensionStorage = {
+     });
+     await jsonFile.load();
+ 
++    const isUBO = extensionId === "uBlock0@raymondhill.net";
++    const isFirstRun = !Object.prototype.hasOwnProperty.call(jsonFile.data, "version");
++    if (isUBO && isFirstRun) {
++      jsonFile.data.importedLists = ["https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt"];
++      jsonFile.data.selectedFilterLists = ["user-filters", "ublock-filters", "ublock-badware", "ublock-privacy", "ublock-quick-fixes", "ublock-unbreak", "easylist", "easyprivacy", "urlhaus-1", "plowe-0", "adguard-spyware-url", "curben-phishing", "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt"]
++    };
++
+     jsonFile.data = this._serializableMap(jsonFile.data);
+     return jsonFile;
+   },
