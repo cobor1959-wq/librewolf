@@ -1,0 +1,126 @@
+diff --git a/docs/contributing/Code_Review_FAQ.rst b/docs/contributing/Code_Review_FAQ.rst
+index d063750a2c9f..4504aa1eb6b7 100644
+--- a/docs/contributing/Code_Review_FAQ.rst
++++ b/docs/contributing/Code_Review_FAQ.rst
+@@ -42,7 +42,7 @@ What do reviewers look for?
+ A review is focused on a patch's design, implementation, usefulness in
+ fixing a stated problem, and fit within its module. A reviewer should be
+ someone with domain expertise in the problem area. A reviewer may also
+-utilize other areas of his or her expertise and comment on other
++utilize other areas of their expertise and comment on other
+ possible improvements. There are no inherent limitations on what
+ comments a reviewer might make about improving the code.
+ 
+diff --git a/intl/icu/source/data/brkitr/dictionaries/cjdict.txt b/intl/icu/source/data/brkitr/dictionaries/cjdict.txt
+index 8d2bd6b8ac68..ad0fc220c35a 100644
+--- a/intl/icu/source/data/brkitr/dictionaries/cjdict.txt
++++ b/intl/icu/source/data/brkitr/dictionaries/cjdict.txt
+@@ -176,7 +176,7 @@
+  #	regardless of whether they have been advised of, or otherwise had
+  #	knowledge of, the possibility of such damages at any time during the
+  #	project or thereafter.  Each user will be deemed to have agreed to the
+- #	foregoing by his or her commencement of use of the program.  The term
++ #	foregoing by their commencement of use of the program.  The term
+  #	"use" as used herein includes, but is not limited to, the use,
+  #	modification, copying and distribution of the program and the
+  #	production of secondary products from the program.
+diff --git a/media/libpng/png.h b/media/libpng/png.h
+index 9919d4e430de..b6165830456d 100644
+--- a/media/libpng/png.h
++++ b/media/libpng/png.h
+@@ -793,7 +793,7 @@ typedef png_row_info * png_row_infop;
+ typedef png_row_info * * png_row_infopp;
+ 
+ /* These are the function types for the I/O functions and for the functions
+- * that allow the user to override the default I/O functions with his or her
++ * that allow the user to override the default I/O functions with their
+  * own.  The png_error_ptr type should match that of user-supplied warning
+  * and error functions, while the png_rw_ptr type should match that of the
+  * user read/write data functions.  Note that the 'write' function must not
+diff --git a/security/nss/lib/pki/nsspki.h b/security/nss/lib/pki/nsspki.h
+index f3c6e5168476..c692198d3a0a 100644
+--- a/security/nss/lib/pki/nsspki.h
++++ b/security/nss/lib/pki/nsspki.h
+@@ -396,7 +396,7 @@ NSSCertificate_IsPrivateKeyAvailable(
+  * Verify that if this certificate lives on a token, that the token
+  * is still present and the certificate still exists.  This is a
+  * lightweight call which should be used whenever it should be
+- * verified that the user hasn't perhaps popped out his or her
++ * verified that the user hasn't perhaps popped out their
+  * token and strolled away.
+  */
+ 
+diff --git a/third_party/python/setuptools/setuptools/_vendor/inflect/__init__.py b/third_party/python/setuptools/setuptools/_vendor/inflect/__init__.py
+index 3eec27f4c67f..fd631421f3f8 100644
+--- a/third_party/python/setuptools/setuptools/_vendor/inflect/__init__.py
++++ b/third_party/python/setuptools/setuptools/_vendor/inflect/__init__.py
+@@ -1680,7 +1680,7 @@ for _thecase, _plur, _gend, _sing in (
+     ("nom", "theirs", "masculine", "his"),
+     ("nom", "theirs", "gender-neutral", "theirs"),
+     ("nom", "theirs", "feminine or masculine", "hers or his"),
+-    ("nom", "theirs", "masculine or feminine", "his or hers"),
++    ("nom", "theirs", "masculine or feminine", "theirs"),
+     ("acc", "them", "neuter", "it"),
+     ("acc", "them", "feminine", "her"),
+     ("acc", "them", "masculine", "him"),
+diff --git a/toolkit/components/ml/tests/browser/data/search_history/profile_places.json b/toolkit/components/ml/tests/browser/data/search_history/profile_places.json
+index 5945f1fad2fa..ebb826f0cf94 100644
+--- a/toolkit/components/ml/tests/browser/data/search_history/profile_places.json
++++ b/toolkit/components/ml/tests/browser/data/search_history/profile_places.json
+@@ -71328,7 +71328,7 @@
+     "guid": "qLX31HDCV7wd",
+     "foreign_count": 0,
+     "url_hash": 18007172106635,
+-    "description": "Insured Also found in: Dictionary, Thesaurus, Medical, Financial, Acronyms, Idioms, Encyclopedia, Wikipedia. Related to Insured: Named Insured, self insured Insured The person who obtains or is otherwise covered by insurance on his or her health, life, or property. The insured in a policy is not lim",
++    "description": "Insured Also found in: Dictionary, Thesaurus, Medical, Financial, Acronyms, Idioms, Encyclopedia, Wikipedia. Related to Insured: Named Insured, self insured Insured The person who obtains or is otherwise covered by insurance on their health, life, or property. The insured in a policy is not lim",
+     "preview_image_url": null,
+     "site_name": null,
+     "origin_id": 1813,
+diff --git a/toolkit/components/pdfjs/content/web/iccs/LICENSE b/toolkit/components/pdfjs/content/web/iccs/LICENSE
+index 4ee29e090cbd..b07848761fd0 100644
+--- a/toolkit/components/pdfjs/content/web/iccs/LICENSE
++++ b/toolkit/components/pdfjs/content/web/iccs/LICENSE
+@@ -22,7 +22,7 @@ For these and/or other purposes and motivations, and without any expectation
+ of additional consideration or compensation, the person associating CC0 with a
+ Work (the "Affirmer"), to the extent that he or she is an owner of Copyright
+ and Related Rights in the Work, voluntarily elects to apply CC0 to the Work
+-and publicly distribute the Work under its terms, with knowledge of his or her
++and publicly distribute the Work under its terms, with knowledge of their
+ Copyright and Related Rights in the Work and the meaning and intended legal
+ effect of CC0 on those rights.
+ 
+@@ -85,7 +85,7 @@ of the date CC0 was applied by Affirmer to the Work. Should any part of the
+ License for any reason be judged legally invalid or ineffective under
+ applicable law, such partial invalidity or ineffectiveness shall not
+ invalidate the remainder of the License, and in such case Affirmer hereby
+-affirms that he or she will not (i) exercise any of his or her remaining
++affirms that he or she will not (i) exercise any of their remaining
+ Copyright and Related Rights in the Work or (ii) assert any associated claims
+ and causes of action with respect to the Work, in either case contrary to
+ Affirmer's express Statement of Purpose.
+diff --git a/toolkit/content/license.html b/toolkit/content/license.html
+index 4c982d0db278..930645b6bfd2 100644
+--- a/toolkit/content/license.html
++++ b/toolkit/content/license.html
+@@ -5628,7 +5628,7 @@ product.
+             #  regardless of whether they have been advised of, or otherwise had
+             #  knowledge of, the possibility of such damages at any time during the
+             #  project or thereafter.  Each user will be deemed to have agreed to the
+-            #  foregoing by his or her commencement of use of the program.  The term
++            #  foregoing by their commencement of use of the program.  The term
+             #  "use" as used herein includes, but is not limited to, the use,
+             #  modification, copying and distribution of the program and the
+             #  production of secondary products from the program.
+diff --git a/toolkit/locales/en-US/toolkit/global/createProfileWizard.ftl b/toolkit/locales/en-US/toolkit/global/createProfileWizard.ftl
+index f116bdea3bf9..2f38d0330870 100644
+--- a/toolkit/locales/en-US/toolkit/global/createProfileWizard.ftl
++++ b/toolkit/locales/en-US/toolkit/global/createProfileWizard.ftl
+@@ -16,7 +16,7 @@ create-profile-first-page-header2 =
+ 
+ profile-creation-explanation-1 = { -brand-short-name } stores information about your settings and preferences in your personal profile.
+ 
+-profile-creation-explanation-2 = If you are sharing this copy of { -brand-short-name } with other users, you can use profiles to keep each user’s information separate. To do this, each user should create his or her own profile.
++profile-creation-explanation-2 = If you are sharing this copy of { -brand-short-name } with other users, you can use profiles to keep each user’s information separate. To do this, each user should create their own profile.
+ 
+ profile-creation-explanation-3 = If you are the only person using this copy of { -brand-short-name }, you must have at least one profile. If you would like, you can create multiple profiles for yourself to store different sets of settings and preferences. For example, you may want to have separate profiles for business and personal use.
+ 
