@@ -1,0 +1,15 @@
+  GNU nano 8.5                                                             mypatch.patch                                                                       
+diff --git a/browser/components/enterprisepolicies/Policies.sys.mjs b/browser/components/enterprisepolicies/Policies.sys.mjs
+index afd6d7b..76373e7 100644
+--- a/browser/components/enterprisepolicies/Policies.sys.mjs
++++ b/browser/components/enterprisepolicies/Policies.sys.mjs
+@@ -3188,7 +3188,7 @@ async function runOncePerModification(actionName, policyValue, callback) {
+   policyValue = policyValue + "";
+   let prefName = `browser.policies.runOncePerModification.${actionName}`;
+   let oldPolicyValue = Services.prefs.getStringPref(prefName, undefined);
+-  if (policyValue === oldPolicyValue) {
++  if (policyValue === oldPolicyValue || actionName === "setDefaultSearchEngine") {
+     lazy.log.debug(
+       `Not running action ${actionName} again because the policy's value is unchanged`
+     );
+
