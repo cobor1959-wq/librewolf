@@ -1,8 +1,8 @@
 diff --git a/toolkit/xre/nsXREDirProvider.cpp b/toolkit/xre/nsXREDirProvider.cpp
-index 3cf7073..b1c782a 100644
+index 6445643..2dcd171 100644
 --- a/toolkit/xre/nsXREDirProvider.cpp
 +++ b/toolkit/xre/nsXREDirProvider.cpp
-@@ -1283,9 +1283,11 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
+@@ -1317,10 +1317,13 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
    // Similar to nsXREDirProvider::AppendProfilePath.
    // TODO: Bug 1990407 - Evaluate if refactoring might be required there in the
    // future?
@@ -13,9 +13,11 @@ index 3cf7073..b1c782a 100644
      profile = gAppData->profile;
 +    profile = "."_ns + nsDependentCString(gAppData->profile);
      MOZ_TRY(aFile->AppendRelativeNativePath(profile));
++    mozilla::Preferences::SetBool("librewolf.overrides.isLegacy", true);
    } else {
      nsAutoCString vendor;
-@@ -1295,8 +1297,8 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
+     nsAutoCString appName;
+@@ -1329,11 +1332,12 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
      ToLowerCase(vendor);
      ToLowerCase(appName);
  
@@ -24,9 +26,14 @@ index 3cf7073..b1c782a 100644
 +    //MOZ_TRY(aFile->AppendRelativeNativePath(aIsDotted ? ("."_ns + vendor)
 +    //                                                  : vendor));
      MOZ_TRY(aFile->AppendRelativeNativePath(appName));
++    mozilla::Preferences::SetBool("librewolf.overrides.isLegacy", false);
    }
+-
++  mozilla::Preferences::Lock("librewolf.overrides.isLegacy");
+   return NS_OK;
+ }
  
-@@ -1435,28 +1437,22 @@ nsresult nsXREDirProvider::GetLegacyOrXDGHomePath(const char* aHomeDir,
+@@ -1496,28 +1500,22 @@ nsresult nsXREDirProvider::GetLegacyOrXDGHomePath(const char* aHomeDir,
        return NS_OK;
      }
  
@@ -48,7 +55,7 @@ index 3cf7073..b1c782a 100644
  
 +  // The profile root directory needs to exists at that point.
 +  MOZ_TRY(EnsureDirectoryExists(localDir));
-+  
++
    // If required return the parent directory that matches the profile root
    // directory.
    if (aFile) {
@@ -62,4 +69,3 @@ index 3cf7073..b1c782a 100644
    return NS_OK;
  }
  #endif  // defined(MOZ_WIDGET_GTK)
-
