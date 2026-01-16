@@ -1,8 +1,34 @@
 diff --git a/toolkit/xre/nsXREDirProvider.cpp b/toolkit/xre/nsXREDirProvider.cpp
-index 6445643..2dcd171 100644
+index 6445643..5a7554b 100644
 --- a/toolkit/xre/nsXREDirProvider.cpp
 +++ b/toolkit/xre/nsXREDirProvider.cpp
-@@ -1317,10 +1317,13 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
+@@ -593,6 +593,10 @@ void nsXREDirProvider::FinishInitializingUserPrefs() {
+   }
+ }
+ 
++#if defined(MOZ_WIDGET_GTK)
++static bool LibreWolfLegacy = false;
++#endif  // defined(MOZ_WIDGET_GTK)
++
+ NS_IMETHODIMP
+ nsXREDirProvider::DoStartup() {
+   nsresult rv;
+@@ -693,6 +697,14 @@ nsXREDirProvider::DoStartup() {
+     (void)NS_CreateServicesFromCategory("profile-after-change", nullptr,
+                                         "profile-after-change");
+ 
++#if defined(MOZ_WIDGET_GTK)
++    mozilla::Preferences::SetBool(
++        "librewolf.overrides.isLegacy",
++        LibreWolfLegacy
++    );
++    mozilla::Preferences::Lock("librewolf.overrides.isLegacy");
++#endif  // defined(MOZ_WIDGET_GTK)
++
+     if (gSafeMode && safeModeNecessary) {
+       static const char16_t kCrashed[] = {'c', 'r', 'a', 's',
+                                           'h', 'e', 'd', '\0'};
+@@ -1317,10 +1329,13 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
    // Similar to nsXREDirProvider::AppendProfilePath.
    // TODO: Bug 1990407 - Evaluate if refactoring might be required there in the
    // future?
@@ -13,11 +39,11 @@ index 6445643..2dcd171 100644
      profile = gAppData->profile;
 +    profile = "."_ns + nsDependentCString(gAppData->profile);
      MOZ_TRY(aFile->AppendRelativeNativePath(profile));
-+    mozilla::Preferences::SetBool("librewolf.overrides.isLegacy", true);
++    LibreWolfLegacy = true;
    } else {
      nsAutoCString vendor;
      nsAutoCString appName;
-@@ -1329,11 +1332,12 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
+@@ -1329,8 +1344,8 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
      ToLowerCase(vendor);
      ToLowerCase(appName);
  
@@ -26,14 +52,9 @@ index 6445643..2dcd171 100644
 +    //MOZ_TRY(aFile->AppendRelativeNativePath(aIsDotted ? ("."_ns + vendor)
 +    //                                                  : vendor));
      MOZ_TRY(aFile->AppendRelativeNativePath(appName));
-+    mozilla::Preferences::SetBool("librewolf.overrides.isLegacy", false);
    }
--
-+  mozilla::Preferences::Lock("librewolf.overrides.isLegacy");
-   return NS_OK;
- }
  
-@@ -1496,28 +1500,22 @@ nsresult nsXREDirProvider::GetLegacyOrXDGHomePath(const char* aHomeDir,
+@@ -1496,28 +1511,22 @@ nsresult nsXREDirProvider::GetLegacyOrXDGHomePath(const char* aHomeDir,
        return NS_OK;
      }
  
