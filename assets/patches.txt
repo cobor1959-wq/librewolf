@@ -34,4 +34,3 @@ patches/vendor-name.patch
 patches/webrtc-backport-pipeWire-capture-clear-e.patch
 patches/windows-theming-bug.patch
 patches/xdg-dir.patch
-patches/remove-upstream-search-engines.patch
