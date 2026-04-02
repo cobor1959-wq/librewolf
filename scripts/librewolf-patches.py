@@ -103,6 +103,12 @@ def librewolf_patches():
     exec('cp -v ../assets/search-config-v2.json services/settings/dumps/main/search-config-v2.json')
     exec('cp -v ../assets/search-config-icons.json services/settings/dumps/main/search-config-icons.json')
 
+    # replace all overrides files for searching engines with empth json file
+    with open('services/settings/dumps/main/search-config-overrides-v2.json', 'w') as f:
+        f.write('{}')
+    with open('services/settings/dumps/main/search-default-override-allowlist.json', 'w') as f:
+        f.write('[]')
+  
     # removed browser/components/search/extensions
     exec('rm -rf browser/components/search/search-extensions')
 
