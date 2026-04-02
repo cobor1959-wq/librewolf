@@ -98,6 +98,13 @@ def librewolf_patches():
 
     # copy the right search-config.json file
     exec('cp -v ../assets/search-config.json services/settings/dumps/main/search-config.json')
+  
+    # copy the right search-config.json-v2 file and search-config-icons file
+    exec('cp -v ../assets/search-config-v2.json services/settings/dumps/main/search-config-v2.json')
+    exec('cp -v ../assets/search-config-icons.json services/settings/dumps/main/search-config-icons.json')
+
+    # removed browser/components/search/extensions
+    exec('rm -rf browser/components/search/search-extensions')
 
     # read lines of .txt file into 'patches'
     with open('../assets/patches.txt'.format(version), "r") as f:
