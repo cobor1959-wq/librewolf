@@ -39,8 +39,3 @@ export CXXFLAGS="-ftrivial-auto-var-init=zero -fwrapv"
 
 # Add your own stuff, libraries, architecture, etc..
 # ex: `cat mozconfig.orig mozconfig.my > mozconfig`
-
-# Explicitly disable JACK. bsys6 installs libjack-dev, which triggers JACK
-# auto-detection, but JACK is not supported with bootstrap sysroot and causes
-# build failures in CI.
-ac_add_options --disable-jack
