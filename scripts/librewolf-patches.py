@@ -103,11 +103,12 @@ def librewolf_patches():
     # copy the right search-config.json file
     exec('cp -v ../assets/search-config.json services/settings/dumps/main/search-config.json')
 
-	# replace all overrides files for searching engines with empth json file
-	with open('services/settings/dumps/main/search-config-overrides-v2.json', 'w') as f:
-	    f.write('{"data": [], "last_modified": 0}')
-	with open('services/settings/dumps/main/search-default-override-allowlist.json', 'w') as f:
-	    f.write('{"data": [], "last_modified": 0}')
+    # replace all overrides files for searching engines with empty json file
+    with open('services/settings/dumps/main/search-config-overrides-v2.json', 'w') as f:
+        f.write('{"data": [], "last_modified": 0}')
+
+    with open('services/settings/dumps/main/search-default-override-allowlist.json', 'w') as f:
+        f.write('{"data": [], "last_modified": 0}')
       
     # copy the right search-config.json-v2 file and search-config-icons file
     exec('cp -v ../assets/search-config-v2.json services/settings/dumps/main/search-config-v2.json')
