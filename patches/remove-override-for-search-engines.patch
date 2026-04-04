@@ -1,0 +1,13 @@
+diff --git a/services/settings/dumps/main/moz.build b/services/settings/dumps/main/moz.build
+index 0000000..0000000 100644
+--- a/services/settings/dumps/main/moz.build
++++ b/services/settings/dumps/main/moz.build
+@@ -38,8 +38,6 @@ if not CONFIG["MOZ_BUILD_APP"].startswith("mobile/"):
+         "moz-essential-domain-fallbacks.json",
+         "password-rules.json",
+         "search-config-icons.json",
+-        "search-config-overrides-v2.json",
+-        "search-default-override-allowlist.json",
+         "search-config-v2.json",
+         "translations-models.json",
+         "translations-wasm.json",
