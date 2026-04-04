@@ -1,5 +1,4 @@
 diff --git a/services/settings/dumps/main/moz.build b/services/settings/dumps/main/moz.build
-index 0000000..0000000 100644
 --- a/services/settings/dumps/main/moz.build
 +++ b/services/settings/dumps/main/moz.build
 @@ -38,8 +38,6 @@ if not CONFIG["MOZ_BUILD_APP"].startswith("mobile/"):
