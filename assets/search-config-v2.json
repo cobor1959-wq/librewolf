@@ -7,7 +7,7 @@
         "en-US"
       ],
       "schema": 1,
-      "last_modified": 1777454220000
+      "last_modified": 1718719100285
     },
     {
       "id": "default-engines",
@@ -15,14 +15,63 @@
       "globalDefault": "ddg",
       "specificDefaults": [],
       "schema": 1,
-      "last_modified": 1777454220000
+      "last_modified": 1718719100285
     },
     {
       "id": "ddg-engine",
       "recordType": "engine",
       "identifier": "ddg",
       "schema": 1,
-      "last_modified": 1777454220000,
+      "last_modified": 1718719100285,
+      "base": {
+        "name": "DuckDuckGo",
+        "aliases": [
+          "duckduckgo",
+          "ddg"
+        ],
+        "classification": "general",
+        "urls": {
+          "search": {
+            "base": "https://duckduckgo.com/",
+            "searchTermParamName": "q",
+            "params": []
+          }
+        }
+      },
+      "variants": [
+        {
+          "environment": {
+            "allRegionsAndLocales": true
+          }
+        }
+      ]
+    }
+  ],
+  "timestamp": {
+  "data": [
+    {
+      "id": "available-locales",
+      "recordType": "availableLocales",
+      "locales": [
+        "en-US"
+      ],
+      "schema": 1,
+      "last_modified": 1718719100285
+    },
+    {
+      "id": "default-engines",
+      "recordType": "defaultEngines",
+      "globalDefault": "ddg",
+      "specificDefaults": [],
+      "schema": 1,
+      "last_modified": 1718719100285
+    },
+    {
+      "id": "ddg-engine",
+      "recordType": "engine",
+      "identifier": "ddg",
+      "schema": 1,
+      "last_modified": 1718719100285,
       "base": {
         "name": "DuckDuckGo",
         "aliases": [
