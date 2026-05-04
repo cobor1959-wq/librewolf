@@ -109,7 +109,7 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 index 8e59a4fa9b..b4e2ce1f3f 100644
 --- a/browser/components/preferences/main.js
 +++ b/browser/components/preferences/main.js
-@@ -4264,6 +4264,70 @@ SettingGroupManager.registerGroups({
+@@ -4264,6 +4264,74 @@ SettingGroupManager.registerGroups({
        },
      ],
    },
@@ -159,6 +159,10 @@ index 8e59a4fa9b..b4e2ce1f3f 100644
 +    l10nId: "librewolf-broken-heading2",
 +    headingLevel: 2,
 +    items: [
++      {
++        id: "librewolfFPP",
++        l10nId: "librewolf-fpp-checkbox2",
++      },
 +      {
 +        id: "librewolfRFP",
 +        l10nId: "librewolf-rfp-checkbox2",

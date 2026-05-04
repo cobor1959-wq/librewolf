@@ -20,6 +20,8 @@ Preferences.addAll([
   // WebGL
   { id: "librewolf.webgl.prompt", type: "bool" },
   { id: "librewolf.webgl.prompt.hide", type: "bool" },
+  // FPP
+  { id: "privacy.fingerprintingProtection.overrides", type: "string" },
   // Automatically Update Extensions
   { id: "extensions.update.enabled", type: "bool" },
   { id: "extensions.update.autoUpdateDefault", type: "bool" },
@@ -123,6 +125,19 @@ Preferences.addSetting({
     }
   },
   set: (value) => value ? 2 : 0,
+});
+
+Preferences.addSetting({
+  id: "librewolfFPP",
+  pref: "privacy.fingerprintingProtection.overrides",
+  get: (value) => {
+    if (value == "+AllTargets") {
+      return true;
+    } else {
+      return false;
+    }
+  },
+  set: (value) => value ? "+AllTargets" : "",
 });
 
 Preferences.addSetting({
