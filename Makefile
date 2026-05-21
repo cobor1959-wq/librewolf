@@ -1,269 +1,199 @@
-docker_targets=docker-build-image docker-run-build-job docker-remove-image
-woodpecker_targets=fetch-upstream-woodpecker check-patchfail-woodpecker
-testing_targets=full-test test test-linux test-macos test-windows
-.PHONY : help moztree check all clean veryclean distclean patches dir bootstrap fetch build package run update setup-wasi check-patchfail check-fuzz fixfuzz $(docker_targets) $(woodpecker_targets) $(testing_targets)
-
-version:=$(shell cat ./version)
-release:=$(shell cat ./release)
+VERSION := $(shell cat ./version)
+RELEASE := $(shell cat ./release)
+FF_BETA_SUFFIX ?=
 
 FF_BASE_URL ?= https://archive.mozilla.org/pub/firefox/releases
 FF_CHANNEL ?= releases
 FF_BUILD ?= build1
 
-# beta minor suffix (e.g "b9")
-FF_BETA_SUFFIX ?=
+FF_SOURCE_TARBALL := firefox-$(VERSION)$(FF_BETA_SUFFIX).source.tar.xz
+FF_SOURCE_DIR := firefox-$(VERSION)
+LW_SOURCE_DIR := librewolf-$(VERSION)-$(RELEASE)
+LW_SOURCE_TARBALL := librewolf-$(VERSION)-$(RELEASE).source.tar.gz
 
-ff_source_tarball := firefox-$(version)$(FF_BETA_SUFFIX).source.tar.xz
+DEBS := python3 python3-dev python3-pip
+RPMS := python3 python3-devel
+
+DOCKER_IMAGE := librewolf-build-image
+DOCKER_TARGETS := docker-build-image docker-run-build-job docker-remove-image
+WOODPECKER_TARGETS := fetch-upstream-woodpecker check-patchfail-woodpecker
+TESTING_TARGETS := full-test test test-linux test-macos test-windows
 
 ifeq ($(FF_CHANNEL),candidates)
-ff_source_url := https://archive.mozilla.org/pub/firefox/candidates/$(version)-candidates/$(FF_BUILD)/source/$(ff_source_tarball)
+FF_SOURCE_URL := https://archive.mozilla.org/pub/firefox/candidates/$(VERSION)-candidates/$(FF_BUILD)/source/$(FF_SOURCE_TARBALL)
 else ifeq ($(FF_CHANNEL),beta)
-ff_source_url := https://archive.mozilla.org/pub/firefox/candidates/$(version)$(FF_BETA_SUFFIX)-candidates/$(FF_BUILD)/source/$(ff_source_tarball)
+FF_SOURCE_URL := https://archive.mozilla.org/pub/firefox/candidates/$(VERSION)$(FF_BETA_SUFFIX)-candidates/$(FF_BUILD)/source/$(FF_SOURCE_TARBALL)
 else
-ff_source_url := $(FF_BASE_URL)/$(version)/source/$(ff_source_tarball)
+FF_SOURCE_URL := $(FF_BASE_URL)/$(VERSION)/source/$(FF_SOURCE_TARBALL)
 endif
 
-## simplistic archive format selection
+.PHONY: all help clean veryclean distclean
+.PHONY: bootstrap setup-wasi fetch dir build package run
+.PHONY: check update patches moztree
+.PHONY: check-patchfail check-fuzz fixfuzz
+.PHONY: setup-debian setup-fedora
+.PHONY: $(DOCKER_TARGETS) $(WOODPECKER_TARGETS) $(TESTING_TARGETS)
 
-#archive_create=tar cfJ
-#ext=.tar.xz
-archive_create:=tar cfz
-ext:=.tar.gz
+all: $(LW_SOURCE_TARBALL)
 
-ff_source_dir:=firefox-$(version)
-ff_source_tarball:=firefox-$(version).source.tar.xz
+help:
+		@echo "Usage: make [target]"
+		@echo ""
+		@echo "Main:"
+		@echo "  all              - Build LibreWolf source archive"
+		@echo "  fetch            - Download Firefox source"
+		@echo "  dir              - Extract and apply patches"
+		@echo "  build            - Compile LibreWolf"
+		@echo "  package          - Create distributable packages"
+		@echo "  run              - Run LibreWolf"
+		@echo ""
+		@echo "Maintenance:"
+		@echo "  check            - Check for new Firefox version"
+		@echo "  update           - Update settings submodule"
+		@echo "  clean            - Remove build artifacts"
+		@echo "  veryclean        - Also remove source directory"
+		@echo "  distclean        - Also remove downloaded tarballs"
+		@echo ""
+		@echo "Patching:"
+		@echo "  patches          - Clean everything and re-apply patches"
+		@echo "  moztree          - Show LW source tree"
+		@echo "  check-patchfail  - Check patches for errors"
+		@echo "  check-fuzz       - Check patches for fuzz"
+		@echo "  fixfuzz          - Fix the fuzz"
+		@echo ""
+		@echo "Environment:"
+		@echo "  bootstrap        - Bootstrap the build environment"
+		@echo "  setup-wasi       - Setup WASM sandbox libraries"
+		@echo "  setup-debian     - Install dependencies on Debian/Ubuntu"
+		@echo "  setup-fedora     - Install dependencies on Fedora"
+		@echo ""
+		@echo "Docker: $(DOCKER_TARGETS)"
+		@echo "Tests:  $(TESTING_TARGETS)"
 
-lw_source_dir:=librewolf-$(version)-$(release)
-lw_source_tarball:=librewolf-$(version)-$(release).source$(ext)
+check:
+		-bash -c ./scripts/update-settings-module.sh
+		python3 scripts/update-version.py
+		cut -f1 version > version.tmp
+		mv -vf version.tmp version
+		@echo ""
+		@echo "Firefox version   : $$(cat version)"
+		@echo "LibreWolf release : $$(cat release)"
+		@echo ""
 
-help :
+update:
+		-bash -c ./scripts/update-settings-module.sh
 
-	@echo "use: $(MAKE) [all] [check] [clean] [veryclean] [bootstrap] [build] [package] [run]"
-	@echo ""
-	@echo "  all         - Make LibreWolf source archive ${version}-${release}."
-	@echo ""
-	@echo "  check       - Check if there is a new version of Firefox."
-	@echo "  update      - Update the git submodules."
-	@echo ""
-	@echo "  clean       - Clean everything except the upstream firefox tarball."
-	@echo "  veryclean   - Clean everything including the firefox tarball."
-	@echo ""
-	@echo "  bootstrap   - Bootstrap the build environment."
-	@echo "  setup-wasi  - Setup WASM sandbox libraries (required on Linux)."
-	@echo ""
-	@echo "  fetch       - fetch Firefox source archive."
-	@echo "  dir         - extract Firefox and apply the patches, creating a"
-	@echo "                ready to build librewolf folder."
-	@echo "  build       - Build LibreWolf (requires bootstrapped build environment)."
-	@echo "  package     - Package LibreWolf (requires build)."
-	@echo "  run         - Run LibreWolf (requires build)."
-	@echo ""
-	@echo "  check-patchfail - check patches for errors."
-	@echo "  check-fuzz      - check patches for fuzz."
-	@echo "  fixfuz          - fix the fuzz."
-	@echo ""
-	@echo ""
-	@echo "docker:" $(docker_targets)
-	@echo ""
-	@echo ""
-	@echo "Maintainer commands:"
-	@echo ""
-	@echo "  patches   - Just make the LibreWolf source directory (download, extract, patch)"
-	@echo "  all       - build LW tarball"
-	@echo ""
-	@echo "  clean     - remove all cruft except LW source tree"
-	@echo "  veryclean - remove all except download FF tarball"
-	@echo "  distclean - remove all including downloads"
-	@echo ""
-	@echo "  moztree   - show LW source tree"
-	@echo "  check     - checking for new versions of FF"
-	@echo "  update    - update settings submodule"
-	@echo ""
+clean:
+		rm -rf *~ public_key.asc $(FF_SOURCE_DIR) $(LW_SOURCE_TARBALL) $(LW_SOURCE_TARBALL).sha256sum $(LW_SOURCE_TARBALL).sha512sum firefox-$(VERSION) patchfail.out patchfail-fuzz.out
 
+veryclean: clean
+		rm -rf $(LW_SOURCE_DIR)
 
-moztree :
+distclean: veryclean
+		rm -f $(FF_SOURCE_TARBALL) $(FF_SOURCE_TARBALL).asc
 
-	(cd $(lw_source_dir) && ../scripts/moztree )
+fetch: $(FF_SOURCE_TARBALL)
 
-patches :
+ $(FF_SOURCE_TARBALL):
+		wget -qO public_key.asc "https://keys.openpgp.org/vks/v1/by-fingerprint/14F26682D0916CDD81E37B6D61B7B526D98F0353"
+		gpg --import public_key.asc
+		rm -f public_key.asc
+		wget -qO $(FF_SOURCE_TARBALL).asc "$(FF_SOURCE_URL).asc"
+		wget -qO $(FF_SOURCE_TARBALL) "$(FF_SOURCE_URL)"
+		gpg --verify $(FF_SOURCE_TARBALL).asc $(FF_SOURCE_TARBALL)
 
-	make veryclean
-	make dir
+dir: $(LW_SOURCE_DIR)
 
+ $(LW_SOURCE_DIR): $(FF_SOURCE_TARBALL) ./version ./release scripts/librewolf-patches.py assets/mozconfig assets/patches.txt
+		rm -rf $(FF_SOURCE_DIR) $(LW_SOURCE_DIR)
+		tar xf $(FF_SOURCE_TARBALL)
+		mv $(FF_SOURCE_DIR) $(LW_SOURCE_DIR)
+		python3 scripts/librewolf-patches.py $(VERSION) $(RELEASE)
 
-# building...
+patches:
+		$(MAKE) veryclean
+		$(MAKE) dir
 
-all : $(lw_source_tarball)
+moztree:
+		(cd $(LW_SOURCE_DIR) && ../scripts/moztree)
 
+bootstrap: $(LW_SOURCE_DIR)
+		(sudo apt-get -y install $(DEBS); true)
+		(sudo rpm -y install $(RPMS); true)
+		(cd $(LW_SOURCE_DIR) && MOZBUILD_STATE_PATH=$$HOME/.mozbuild ./mach --no-interactive bootstrap --application-choice=browser)
 
-# cleaning up..
+setup-wasi:
+		./scripts/setup-wasi-linux.sh
 
-clean :
-	rm -rf *~ public_key.asc $(ff_source_dir) $(lw_source_tarball) $(lw_source_tarball).sha256sum $(lw_source_tarball).sha512sum firefox-$(version) patchfail.out patchfail-fuzz.out 
+build: $(LW_SOURCE_DIR)
+		(cd $(LW_SOURCE_DIR) && ./mach build)
 
-veryclean : clean
-	rm -rf $(lw_source_dir) 
+package:
+		(cd $(LW_SOURCE_DIR) && cat browser/locales/shipped-locales | xargs ./mach package-multi-locale --locales)
+		cp -v $(LW_SOURCE_DIR)/obj-*/dist/librewolf-$(VERSION)-$(RELEASE).en-US.*.tar.xz .
 
-distclean : veryclean
-	rm -f $(ff_source_tarball) $(ff_source_tarball).asc
+run:
+		(cd $(LW_SOURCE_DIR) && ./mach run)
 
-
-# checking for new versions...
-
-
-check :
-	-bash -c ./scripts/update-settings-module.sh
-	python3 scripts/update-version.py
-	cut -f1 version > version.tmp
-	mv -vf version.tmp version
-	@echo ""
-	@echo "Firefox version   : " $$(cat version)
-	@echo "LibreWolf release : " $$(cat release)
-	@echo ""
-
-
-# update settings submodule...
-
-update :
-	-bash -c ./scripts/update-settings-module.sh
-
-
-
-
-#
-# The actual build stuff
-#
-
-fetch : $(ff_source_tarball)
-
-$(ff_source_tarball) :
-	wget -qO public_key.asc "https://keys.openpgp.org/vks/v1/by-fingerprint/14F26682D0916CDD81E37B6D61B7B526D98F0353"
-	gpg --import public_key.asc
-	rm -f public_key.asc
-	wget -qO $(ff_source_tarball).asc "$(ff_source_url).asc"
-	wget -qO $(ff_source_tarball) "$(ff_source_url)"
-	gpg --verify $(ff_source_tarball).asc $(ff_source_tarball)
-
-$(lw_source_dir) : $(ff_source_tarball) ./version ./release scripts/librewolf-patches.py assets/mozconfig assets/patches.txt
-	rm -rf $(ff_source_dir) $(lw_source_dir)
-	tar xf $(ff_source_tarball)
-	mv $(ff_source_dir) $(lw_source_dir)
-	python3 scripts/librewolf-patches.py $(version) $(release)
-
-$(lw_source_tarball) : $(lw_source_dir)
-	rm -f $(lw_source_tarball)
-	tar cf librewolf-$(version)-$(release).source.tar $(lw_source_dir)
-	pigz -6 librewolf-$(version)-$(release).source.tar
-	touch $(lw_source_dir)
-	sha256sum $(lw_source_tarball) > $(lw_source_tarball).sha256sum
-	cat $(lw_source_tarball).sha256sum
-	sha256sum -c $(lw_source_tarball).sha256sum
-	sha512sum $(lw_source_tarball) > $(lw_source_tarball).sha512sum
-	cat $(lw_source_tarball).sha512sum
-	sha512sum -c $(lw_source_tarball).sha512sum
-	if [ -n "$${SIGNING_KEY}" ]; then printf '%s\n' "$${SIGNING_KEY}" | gpg --import && gpg --detach-sign $(lw_source_tarball) && ls -lh $(lw_source_tarball).sig; fi
-	ls -lh $(lw_source_tarball)*
-
-
-debs=python3 python3-dev python3-pip
-rpms=python3 python3-devel
-bootstrap : $(lw_source_dir)
-	(sudo apt-get -y install $(debs); true)
-	(sudo rpm -y install $(rpms); true)
-	(cd $(lw_source_dir) && MOZBUILD_STATE_PATH=$$HOME/.mozbuild ./mach --no-interactive bootstrap --application-choice=browser)
-
-setup-wasi :
-	./scripts/setup-wasi-linux.sh
-
-
-dir : $(lw_source_dir)
-
-build : $(lw_source_dir)
-	(cd $(lw_source_dir) && ./mach build)
-
-package :
-	(cd $(lw_source_dir) && cat browser/locales/shipped-locales | xargs ./mach package-multi-locale --locales)
-	cp -v $(lw_source_dir)/obj-*/dist/librewolf-$(version)-$(release).en-US.*.tar.xz .
-
-run :
-	(cd $(lw_source_dir) && ./mach run)
-
+ $(LW_SOURCE_TARBALL): $(LW_SOURCE_DIR)
+		rm -f $(LW_SOURCE_TARBALL)
+		tar cf librewolf-$(VERSION)-$(RELEASE).source.tar $(LW_SOURCE_DIR)
+		pigz -6 librewolf-$(VERSION)-$(RELEASE).source.tar
+		touch $(LW_SOURCE_DIR)
+		sha256sum $(LW_SOURCE_TARBALL) > $(LW_SOURCE_TARBALL).sha256sum
+		cat $(LW_SOURCE_TARBALL).sha256sum
+		sha256sum -c $(LW_SOURCE_TARBALL).sha256sum
+		sha512sum $(LW_SOURCE_TARBALL) > $(LW_SOURCE_TARBALL).sha512sum
+		cat $(LW_SOURCE_TARBALL).sha512sum
+		sha512sum -c $(LW_SOURCE_TARBALL).sha512sum
+		if [ -n "$${SIGNING_KEY}" ]; then printf '%s\n' "$${SIGNING_KEY}" | gpg --import && gpg --detach-sign $(LW_SOURCE_TARBALL) && ls -lh $(LW_SOURCE_TARBALL).sig; fi
+		ls -lh $(LW_SOURCE_TARBALL)*
 
 check-patchfail:
-	sh -c "./scripts/check-patchfail.sh" > patchfail.out
-
-
+		sh -c "./scripts/check-patchfail.sh" > patchfail.out
 
 check-fuzz:
-	-sh -c "./scripts/check-patchfail.sh --fuzz=0" > patchfail-fuzz.out
-fixfuzz :
-	sh -c "./scripts/fuzzfail.sh"
+		-sh -c "./scripts/check-patchfail.sh --fuzz=0" > patchfail-fuzz.out
 
+fixfuzz:
+		sh -c "./scripts/fuzzfail.sh"
 
+docker-build-image:
+		docker build --no-cache -t $(DOCKER_IMAGE) - < assets/Dockerfile
 
+docker-run-build-job:
+		docker run -v $$(pwd):/output --rm $(DOCKER_IMAGE) sh -c "git pull && make fetch && make build package && cp -v ./*.xz /output"
 
+docker-remove-image:
+		docker rmi $(DOCKER_IMAGE)
 
+setup-debian:
+		apt-get -y install mercurial python3 python3-dev python3-pip curl wget dpkg-sig libssl-dev zstd libxml2-dev
 
-#
-# docker
-#
+setup-fedora:
+		dnf -y install python3 curl wget zstd python3-devel python3-pip mercurial openssl-devel libxml2-devel
 
-
-build_image=librewolf-build-image
-
-docker-build-image :
-	docker build --no-cache -t $(build_image) - < assets/Dockerfile
-
-docker-run-build-job :
-	docker run -v $$(pwd):/output --rm $(build_image) sh -c "git pull && make fetch && make build package && cp -v ./*.xz /output"
-
-docker-remove-image :
-	docker rmi $(build_image)
-
-setup-debian :
-	apt-get -y install mercurial python3 python3-dev python3-pip curl wget dpkg-sig  libssl-dev zstd libxml2-dev
-
-setup-fedora :
-	dnf -y install python3 curl wget zstd python3-devel python3-pip mercurial openssl-devel libxml2-devel
-
-
-
-
-
-
-#
-# for .woodpecker.yml
-#
-
-check-patchfail-woodpecker :
-
-	( sh -c "./scripts/check-patchfail.sh" > patchfail.out ; exit_code=$$? ; \
+check-patchfail-woodpecker:
+		( sh -c "./scripts/check-patchfail.sh" > patchfail.out ; exit_code=$$? ; \
 		cat patchfail.out ; rm -f patchfail.out ; exit $$exit_code )
 
-fetch-upstream-woodpecker : fetch
+fetch-upstream-woodpecker: fetch
 
+test: full-test
 
-#
-# testing_targets=full-test test
-#
+full-test: $(LW_SOURCE_TARBALL)
+		${MAKE} -f assets/testing.mk bsys6_x86_64_linux_xz_artifact
 
-test : full-test
+test-linux: full-test
 
-# full-test: produce the xz artifact using bsys6 from scratch
-full-test : $(lw_source_tarball)
-	${MAKE} -f assets/testing.mk bsys6_x86_64_linux_xz_artifact
+test-candidate:
+		$(MAKE) FF_CHANNEL=candidates FF_BUILD=$(FF_BUILD) test-linux
 
-test-linux : full-test
+test-beta:
+		$(MAKE) FF_CHANNEL=beta FF_BUILD=$(FF_BUILD) FF_BETA_SUFFIX=$(FF_BETA_SUFFIX) test-linux
 
-test-candidate :
-	$(MAKE) FF_CHANNEL=candidates FF_BUILD=$(FF_BUILD) test-linux
+test-macos: $(LW_SOURCE_TARBALL)
+		${MAKE} -f assets/testing.mk bsys6_x86_64_macos_dmg_artifact
 
-test-beta :
-	$(MAKE) FF_CHANNEL=beta FF_BUILD=$(FF_BUILD) FF_BETA_SUFFIX=$(FF_BETA_SUFFIX) test-linux
-
-test-macos : $(lw_source_tarball)
-	${MAKE} -f assets/testing.mk bsys6_x86_64_macos_dmg_artifact
-
-test-windows : $(lw_source_tarball)
-	${MAKE} -f assets/testing.mk bsys6_x86_64_windows_zip_artifact
-
+test-windows: $(LW_SOURCE_TARBALL)
+		${MAKE} -f assets/testing.mk bsys6_x86_64_windows_zip_artifact

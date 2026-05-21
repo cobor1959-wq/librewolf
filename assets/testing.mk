@@ -1,6 +1,5 @@
 .PHONY : bsys6_x86_64_linux_xz_artifact full_build_stage2_linux bsys6_x86_64_macos_dmg_artifact full_build_stage2_macos bsys6_x86_64_windows_zip_artifact full_build_stage2_windows
 
-#
 # This makefile just uses bsys6 to build the package
 # 
 # we implicitly fully test that his source builds
@@ -8,8 +7,6 @@
 #
 # so we also know that our docker images builds
 # will succeed if this test succeeds.
-#
-
 
 bsys6_x86_64_linux_xz_artifact :
 
@@ -19,7 +16,6 @@ bsys6_x86_64_linux_xz_artifact :
 	cp -v bsys6/*.xz .
 	cp -v "bsys6/SOURCEDIR/librewolf-$$(cat version)-$$(cat release)/mozconfig" mozconfig.txt
 	rm -rf bsys6
-
 
 full_build_stage2_linux:
 
@@ -32,24 +28,16 @@ full_build_stage2_linux:
 	echo "SOURCEDIR=$$(pwd)/SOURCEDIR/librewolf-$$(cat ../version)-$$(cat ../release)" >> env.sh
 	cat env.sh
 
-
 	mkdir WORKDIR
 	mkdir SOURCEDIR
 	(cd SOURCEDIR && tar xf ../../librewolf*.tar.gz)
-
 
 	TARGET=linux ARCH=x86_64 ./bsys6 prepare
 	TARGET=linux ARCH=x86_64 ./bsys6 package
 
 	@echo "[debug] Done full_build_stage2_linux"
 
-
-
-#
 # This code below is just block-copied from the linux case.
-#
-
-
 
 bsys6_x86_64_macos_dmg_artifact :
 
@@ -72,19 +60,14 @@ full_build_stage2_macos:
 	echo "SOURCEDIR=$$(pwd)/SOURCEDIR/librewolf-$$(cat ../version)-$$(cat ../release)" >> env.sh
 	cat env.sh
 
-
 	mkdir WORKDIR
 	mkdir SOURCEDIR
 	(cd SOURCEDIR && tar xf ../../librewolf*.tar.gz)
-
 
 	TARGET=macos ARCH=x86_64 ./bsys6 prepare
 	TARGET=macos ARCH=x86_64 ./bsys6 package
 
 	@echo "[debug] Done full_build_stage2_macos"
-
-
-
 
 bsys6_x86_64_windows_zip_artifact :
 
@@ -94,7 +77,6 @@ bsys6_x86_64_windows_zip_artifact :
 	cp -v bsys6/*.zip .
 	cp -v "bsys6/SOURCEDIR/librewolf-$$(cat version)-$$(cat release)/mozconfig" mozconfig.txt
 	rm -rf bsys6
-
 
 full_build_stage2_windows:
 
@@ -107,15 +89,11 @@ full_build_stage2_windows:
 	echo "SOURCEDIR=$$(pwd)/SOURCEDIR/librewolf-$$(cat ../version)-$$(cat ../release)" >> env.sh
 	cat env.sh
 
-
 	mkdir WORKDIR
 	mkdir SOURCEDIR
 	(cd SOURCEDIR && tar xf ../../librewolf*.tar.gz)
-
 
 	TARGET=windows ARCH=x86_64 ./bsys6 prepare
 	TARGET=windows ARCH=x86_64 ./bsys6 package
 
 	@echo "[debug] Done full_build_stage2_windows"
-
-
