@@ -1,33 +1,32 @@
 <div align="center">
-  <img src="./patches/pref-pane/category-librewolf.svg" alt="" width="128" align="center"/>
+
+![Librewolf Logo](./patches/pref-pane/category-librewolf.svg)
 
 # LibreWolf
-
-</div>
 
 This repository contains all the patches and theming that make up LibreWolf,
 as well as scripts and a Makefile to build LibreWolf.
 There is also the [Settings repository](https://codeberg.org/librewolf/settings),
 which contains the LibreWolf preferences.
 
+</div>
+
 ## Content
 
-- [LibreWolf](#librewolf)
-  - [Content](#content)
-  - [Infra](#infra)
-    - [Overview](#overview)
-    - [Packages](#packages)
-    - [Forks](#forks)
-  - [Build](#build)
-    - [Build: Tarball](#build-tarball)
-    - [Build: Repository](#build-repository)
+- [Infra](#infra)
+  - [Overview](#overview)
+  - [Packages](#packages)
+  - [Forks](#forks)
+- [Build](#build)
+  - [Build: Tarball](#build-tarball)
+  - [Build: Repository](#build-repository)
   - [Translations](#translations)
-  - [Development](#development)
-    - [Development: Patch](#development-patch)
-    - [Development: Existing patch](#development-existing-patch)
-    - [Development: Create patch for problems in Mozilla's Bugzilla](#development-create-patch-for-problems-in-mozillas-bugzilla)
-      - [Development: Contribute](#development-contribute)
-  - [MacOS and Windows](#macos-and-windows)
+- [Development](#development)
+  - [Development: Patch](#development-patch)
+  - [Development: Existing patch](#development-existing-patch)
+  - [Development: Create patch for problems in Mozilla's Bugzilla](#development-create-patch-for-problems-in-mozillas-bugzilla)
+    - [Development: Contribute](#development-contribute)
+- [MacOS and Windows](#macos-and-windows)
 
 ## Infra
 
@@ -43,7 +42,7 @@ graph LR
     Settings(Settings)--"librewolf.cfg<br>policies.json"-->Source
     Website(Website<br><br>- Documentation<br>- FAQ)
     subgraph Browser/
-        Source(Source<br><br><br>- Patches<br>- Theming<br>- Weblate<br>- Build scripts)
+        Source(Source<br><br>- Patches<br>- Theming<br>- Weblate<br>- Build scripts)
         bsys6(bsys6<br><br>New Docker building<br>repository)
         AppImage
         ArchGentoo["Arch / Gentoo"]
@@ -95,16 +94,16 @@ or compile directly with this repository.
 
 ### Build: Tarball
 
-First, let's **[download the latest tarball](https://codeberg.org/librewolf/source/releases)**.
+- First, let's **[download the latest tarball](https://codeberg.org/librewolf/source/releases)**.
 This tarball is the latest produced by the [CI](https://codeberg.org/librewolf/source/actions?workflow=source-release.yaml).
-You can also check the `sha256sum` of the tarball there.
+You can also check the `sha256sum` of the tarball there:
 
 ```sh
 tar xf <tarball>
 cd <folder>
 ```
 
-Then, you have to bootstrap your system to be able to build LibreWolf.
+- Then, you have to bootstrap your system to be able to build LibreWolf.
 You only have to do this one time.
 It is done by running the following command:
 
@@ -112,37 +111,37 @@ It is done by running the following command:
 ./mach --no-interactive bootstrap --application-choice=browser
 ```
 
-Finally, you can build LibreWolf and then package or run it with the following commands:
+- Finally, you can build LibreWolf and then package or run it with the following commands:
 
 ```sh
-./mach build
-./mach package
+./mach build && ./mach package
 # or
-./mach run
+./mach build && ./mach run
 ```
 
-To get all parameters of `./mach`, use:
-
-```sh
-./mach configure -- --help | less
-```
+> [!NOTE]
+> To get all parameters of `./mach`, use:
+>
+> ```sh
+> ./mach configure -- --help | less
+> ```
 
 ### Build: Repository
 
-First, clone this repository with Git:
+- First, clone this repository with Git:
 
 ```sh
 git clone --recursive https://codeberg.org/librewolf/source.git librewolf-source
 cd librewolf-source
 ```
 
-Next, build the LibreWolf source code with the following command:
+- Next, build the LibreWolf source code with the following command:
 
 ```sh
 make dir
 ```
 
-After that, you have to bootstrap your system to be able to build LibreWolf.
+- After that, you have to bootstrap your system to be able to build LibreWolf.
 You only have to do this one time.
 It is done by running the following command:
 
@@ -150,13 +149,12 @@ It is done by running the following command:
 make bootstrap
 ```
 
-Finally, you can build LibreWolf and then package or run it with the following commands:
+- Finally, you can build LibreWolf and then package or run it with the following commands:
 
 ```sh
-make build
-make package
-# OR
-make run
+make build && make package
+# or
+make build && make run
 ```
 
 ## Translations
