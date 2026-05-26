@@ -22,10 +22,10 @@ which contains the LibreWolf preferences.
   - [Build: Repository](#build-repository)
   - [Translations](#translations)
 - [Development](#development)
-  - [Development: Patch](#development-patch)
-  - [Development: Existing patch](#development-existing-patch)
-  - [Development: Create patch for problems in Mozilla's Bugzilla](#development-create-patch-for-problems-in-mozillas-bugzilla)
-    - [Development: Contribute](#development-contribute)
+  - [Development: Creating a patch](#development-creating-a-patch)
+  - [Development: Existing patches](#development-existing-patches)
+  - [Development: Creating a patch for problems in Mozilla's Bugzilla](#development-creating-a-patch-for-problems-in-mozilla-s-bugzilla-https-bugzilla-mozilla-org)
+    - [Development: Contributing](#development-contributing)
 - [MacOS and Windows](#macos-and-windows)
 
 ## Infra
@@ -164,7 +164,7 @@ Here is the current translation status:
 
 ## Development
 
-### Development: Patch
+### Development: Creating a patch
 
 The easiest way to make patches is to go to the LibreWolf source folder:
 
@@ -179,7 +179,7 @@ git diff > ../mypatch.patch
 We have Gitter / Matrix rooms,
 and on the website we have links to the various issue trackers.
 
-### Development: Existing patch
+### Development: Existing patches
 
 The easiest way to make patches is to go to the LibreWolf source folder:
 
@@ -201,7 +201,7 @@ This ID is the hash value of the first commit, which is called `initial`.
 Don't forget to commit changes before doing this diff,
 or the patch will be incomplete.
 
-### Development: Create patch for problems in Mozilla's [Bugzilla](https://bugzilla.mozilla.org)
+### Development: Creating a patch for problems in Mozilla's [Bugzilla](https://bugzilla.mozilla.org)
 
 Well, first of all:
 
@@ -213,41 +213,41 @@ Now that you have a patch in LibreWolf, that's not enough to upload to Mozilla.
 See, Mozilla only accepts patches against Nightly.
 So here is how to do that:
 
-If you have not done so already,
-create the `mozilla-unified` folder and build Firefox with it:
+1. If you have not done so already,
+    create the `mozilla-unified` folder and build Firefox with it:
 
-```sh
-hg clone https://hg.mozilla.org/mozilla-unified
-cd mozilla-unified
-hg update
-MOZBUILD_STATE_PATH=$HOME/.mozbuild ./mach --no-interactive bootstrap --application-choice=browser
-./mach build
-./mach run
-```
+    ```sh
+    hg clone https://hg.mozilla.org/mozilla-unified
+    cd mozilla-unified
+    hg update
+    MOZBUILD_STATE_PATH=$HOME/.mozbuild ./mach --no-interactive bootstrap --application-choice=browser
+    ./mach build
+    ./mach run
+    ```
 
-If you skipped the previous step, you could ensure that you're up to date with:
+2. If you skipped the previous step, you could ensure that you're up to date with:
 
-```sh
-cd mozilla-unified
-hg pull
-hg update
-```
+    ```sh
+    cd mozilla-unified
+    hg pull
+    hg update
+    ```
 
-Now you can apply your patch to Nightly:
+3. Now you can apply your patch to Nightly:
 
-```sh
-patch -p1 -i ../mypatch.patch
-```
+    ```sh
+    patch -p1 -i ../mypatch.patch
+    ```
 
-Now, let Mercurial create the patch:
+4. Now, let Mercurial create the patch:
 
-```sh
-hg diff > ../my-nightly-patch.patch
-```
+    ```sh
+    hg diff > ../my-nightly-patch.patch
+    ```
 
-And it can be uploaded to Bugzilla.
+5. After this, it can be uploaded to Bugzilla.
 
-#### Development: Contribute
+#### Development: Contributing
 
 Time to start hacking! You should join us on [Matrix](https://chat.mozilla.org/),
 say hello in the [Introduction channel](https://chat.mozilla.org/#/room/#introduction:mozilla.org),
