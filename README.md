@@ -94,68 +94,62 @@ or compile directly with this repository.
 
 ### Build: Tarball
 
-- First, let's **[download the latest tarball](https://codeberg.org/librewolf/source/releases)**.
-This tarball is the latest produced by the [CI](https://codeberg.org/librewolf/source/actions?workflow=source-release.yaml).
-You can also check the `sha256sum` of the tarball there:
+1. Let's **[download the latest tarball](https://codeberg.org/librewolf/source/releases)**.
+    This tarball is the latest produced by the [CI](https://codeberg.org/librewolf/source/actions?workflow=source-release.yaml).
+    You can also check the `sha256sum` of the tarball there:
 
-```sh
-tar xf <tarball>
-cd <folder>
-```
+    ```sh
+    tar xf <tarball>
+    cd <folder>
+    ```
 
-- Then, you have to bootstrap your system to be able to build LibreWolf.
-You only have to do this one time.
-It is done by running the following command:
+2. Then, you have to bootstrap your system to be able to build LibreWolf.
+    You only have to do this one time.
+    It is done by running the following command:
 
-```sh
-./mach --no-interactive bootstrap --application-choice=browser
-```
+    ```sh
+    ./mach --no-interactive bootstrap --application-choice=browser
+    ```
 
-- Finally, you can build LibreWolf and then package or run it with the following commands:
+3. Build LibreWolf and then package or run it with the following commands:
 
-```sh
-./mach build && ./mach package
-# or
-./mach build && ./mach run
-```
+    ```sh
+    ./mach build && ./mach package
+    # or
+    ./mach build && ./mach run
+    ```
 
-> [!NOTE]
-> To get all parameters of `./mach`, use:
->
-> ```sh
-> ./mach configure -- --help | less
-> ```
+    > [!NOTE]
+    > To get all parameters of `./mach`, use:
+    >
+    > ```sh
+    > ./mach configure -- --help | less
+    > ```
 
 ### Build: Repository
 
-- First, clone this repository with Git:
+1. Clone this repository with Git:
 
-```sh
-git clone --recursive https://codeberg.org/librewolf/source.git librewolf-source
-cd librewolf-source
-```
+    ```sh
+    git clone --recursive git@codeberg.org:librewolf/source.git librewolf-source --depth=1
+    cd librewolf-source
+    ```
 
-- Next, build the LibreWolf source code with the following command:
+2. Build LibreWolf source code,
+    also you have to bootstrap your system to be able to build LibreWolf.
+    You only have to do this one time.
 
-```sh
-make dir
-```
+    ```sh
+    make dir && make bootstrap
+    ```
 
-- After that, you have to bootstrap your system to be able to build LibreWolf.
-You only have to do this one time.
-It is done by running the following command:
+3. Package LibreWolf or run it with the following commands:
 
-```sh
-make bootstrap
-```
-
-- Finally, you can build LibreWolf and then package or run it with the following commands:
-
-```sh
-make build && make package
-# or
-make build && make run
-```
+    ```sh
+    make build && make package
+    # or
+    make build && make run
+    ```
 
 ## Translations
 
