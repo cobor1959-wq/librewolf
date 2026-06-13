@@ -1,6 +1,6 @@
 pane-librewolf-title = LibreWolf
 category-librewolf =
-    .tooltiptext = as modificacións de about:config, agrupadas lóxicamente e doadamente accesibles
+    .tooltiptext = as modificacións de about:config, agrupadas con lóxica e doadamente accesibles
 librewolf-header = Preferencias do LibreWolf
 librewolf-warning-title = Aviso!
 librewolf-warning-description = Escollemos coidadosamente as configuracións predeterminadas para centrarnos na privacidade e seguridade. Cando modifique estas configuracións, lea as descricións para entender que implican estes cambios.
@@ -104,3 +104,7 @@ librewolf-letterboxing-checkbox2 =
     .description = Letterboxing fai referencia ás marxes arredor das xanelas, para poder responder cun número limitado de resolucións xenéricas.
 librewolf-security-heading2 =
     .label = Seguridade
+librewolf-rfp-warning =
+    .message = Esta opción está desactivada porque ResistFingerprinting está activada. LibreWolf vai forzar que o contido web se mostre usando a decoración clara.
+permissions-eme2 =
+    .label = Contido controlado por DRM
